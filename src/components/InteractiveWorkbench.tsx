@@ -2,13 +2,7 @@
 
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Play,
-  CheckCircle2,
-  AlertTriangle,
-  Layers,
-  Terminal,
-} from "lucide-react";
+import { CheckCircle2, AlertTriangle } from "lucide-react";
 import { trackEngagement } from "@/lib/analytics";
 
 interface CaseStudy {
@@ -29,147 +23,127 @@ interface CaseStudy {
     points: string[];
     outcomeReceipt: string;
   };
-  pipelineNodes: {
-    node: string;
-    role: string;
-    latency: string;
-    sampleOutput: string;
+  howItWorks: {
+    step: string;
+    detail: string;
   }[];
 }
 
 const CASE_STUDIES: CaseStudy[] = [
   {
     id: "real-estate",
-    number: "CASE 01",
-    clientLabel: "15-Person Brokerage (7 Brokers, 8 Support)",
-    location: "GOTHENBURG (ANONYMIZED)",
+    number: "Case 01",
+    clientLabel: "15-person real estate brokerage (7 brokers, 8 support)",
+    location: "Gothenburg (anonymized)",
     headlineMetric: "+20% Revenue & 2× Capacity",
-    timeframe: "Within 90 Days",
+    timeframe: "Within 90 days",
     deliveryMode: "Team AI Fluency Workshops + Slack Workflows",
     beforeState: {
-      title: "7+ hrs/week lost across 7 active brokers to listing & follow-up admin",
+      title: "Each of 7 brokers lost 7+ hours a week to listing and follow-up admin",
       points: [
-        "Property descriptions written from scratch late at night",
-        "Viewing follow-ups delayed 24–48 hrs by manual data entry",
+        "Property descriptions written from scratch late at night after viewings",
+        "Buyer follow-ups delayed 24 to 48 hours by manual CRM data entry",
       ],
-      costDrag: "~315,000 SEK/quarter (7 brokers × 7 hrs/wk @ 500 SEK/hr)",
+      costDrag: "~315,000 SEK/quarter (7 brokers × 7 hrs/wk at 500 SEK/hr)",
     },
     afterState: {
-      title: "90-second listing & follow-up pipeline inside Slack",
+      title: "90-second listing and follow-up routine inside Slack",
       points: [
-        "Voice notes structure automatically into house-style Hemnet copy",
-        "Each broker handles 2× active listings without working nights",
+        "Brokers drop voice notes after a viewing and get house-style Hemnet copy plus follow-up drafts",
+        "Each broker handles 2× active listings without working evenings",
       ],
-      outcomeReceipt: "+20% revenue lift & 2× client capacity in 90 days",
+      outcomeReceipt: "+20% revenue lift and 2× client capacity in 90 days",
     },
-    pipelineNodes: [
+    howItWorks: [
       {
-        node: "01. Slack Voice / Notes Drop",
-        role: "Broker drops raw inspection bullets from phone",
-        latency: "0.4s",
-        sampleOutput: "Ingested: 3.5 rok Linnéstaden, south balcony...",
+        step: "01. Voice note in Slack",
+        detail: "Right after an inspection, the broker drops raw voice or text bullets in Slack from their phone.",
       },
       {
-        node: "02. House-Style Engine",
-        role: "Structures room-by-room copy & 3 viewing SMS templates",
-        latency: "2.1s",
-        sampleOutput: "Generated: Full Hemnet Copy + Follow-Up Queue",
+        step: "02. House-style drafting",
+        detail: "Shared instructions in Claude format room-by-room Hemnet copy and three buyer follow-up messages.",
       },
       {
-        node: "03. Broker Approval Gate",
-        role: "1-tap review in Slack before publishing",
-        latency: "90s check",
-        sampleOutput: "STATUS: Approved & pushed live",
+        step: "03. Human check before publishing",
+        detail: "The broker reviews, tweaks any nuance in 90 seconds, and publishes with full control.",
       },
     ],
   },
   {
     id: "ecommerce-ops",
-    number: "CASE 02",
-    clientLabel: "Swedish E-Commerce Ops Team",
-    location: "WESTERN SWEDEN (ANONYMIZED)",
+    number: "Case 02",
+    clientLabel: "Swedish e-commerce operations team",
+    location: "Western Sweden (anonymized)",
     headlineMetric: "6 Hours / Day Saved",
-    timeframe: "Built in 1 Afternoon",
-    deliveryMode: "Custom Reconciliation Automation",
+    timeframe: "99.9% accuracy",
+    deliveryMode: "Custom Reconciliation Build",
     beforeState: {
-      title: "6 hours/day trapped in CSV & spreadsheet purgatory",
+      title: "6 hours a day spent matching CSVs and spreadsheets across three portals",
       points: [
-        "Manual daily downloads across store, warehouse & payout portals",
-        "Copy-paste errors causing stockouts and support tickets",
+        "Manual daily downloads across storefront, warehouse, and payout systems",
+        "Copy-paste mistakes causing stockouts and preventable customer support tickets",
       ],
-      costDrag: "~660,000 SEK/year in senior ops time",
+      costDrag: "~660,000 SEK/year in senior operations time",
     },
     afterState: {
-      title: "Automated daily reconciliation & exception alerts",
+      title: "Automated morning check with exception-only alerts",
       points: [
-        "Every SKU normalized before the workday starts at 08:00",
-        "Ops manager only steps in when a real discrepancy is flagged",
+        "Every order and stock line is checked before the team starts at 08:00",
+        "The operations manager only steps in when a real mismatch is flagged",
       ],
-      outcomeReceipt: "6 hours/day reclaimed permanently from Day 1",
+      outcomeReceipt: "6 hours a day reclaimed permanently from day one",
     },
-    pipelineNodes: [
+    howItWorks: [
       {
-        node: "01. Multi-Source Ingest",
-        role: "Pulls daily storefront orders, payouts & stock levels",
-        latency: "1.2s",
-        sampleOutput: "Fetched 1,420 orders + 890 SKU lines",
+        step: "01. Morning export pull",
+        detail: "Every morning at 06:30, storefront orders, payouts, and warehouse stock exports are pulled automatically.",
       },
       {
-        node: "02. SKU Reconciler",
-        role: "Matches payouts to orders & isolates anomalies",
-        latency: "0.8s",
-        sampleOutput: "1,418 matched • 2 mismatches flagged",
+        step: "02. Automatic matching",
+        detail: "Clean rows reconcile silently while broken SKUs or missing payouts are isolated.",
       },
       {
-        node: "03. Exception Digest",
-        role: "Updates master sheet & pings ops desk in Slack",
-        latency: "0.3s",
-        sampleOutput: "Done: 6 hrs of work finished in 2.3s",
+        step: "03. Short Slack digest",
+        detail: "The master sheet updates and Slack shows only the 2 or 3 mismatches that need human attention.",
       },
     ],
   },
   {
     id: "gym-crm",
-    number: "CASE 03",
-    clientLabel: "Local Fitness & Gym Enterprise",
-    location: "SWEDEN (ANONYMIZED)",
+    number: "Case 03",
+    clientLabel: "Local fitness and gym business",
+    location: "Sweden (anonymized)",
     headlineMetric: "130,000 SEK / Year Saved",
-    timeframe: "0 SEK License Fee",
-    deliveryMode: "Zero-License AI Lead & Inbox Router",
+    timeframe: "No new per-seat SaaS",
+    deliveryMode: "Owned AI Lead & Inbox Router",
     beforeState: {
-      title: "130,000 SEK/yr enterprise CRM quote + cold leads",
+      title: "130,000 SEK/year enterprise CRM quote plus cold weekend leads",
       points: [
-        "Bloated CRM charging per-seat fees for unused features",
-        "Weekend trial & PT inquiries going cold in the inbox",
+        "Enterprise CRM charging per-seat fees when the team only needed simple lead tracking",
+        "Weekend trial and personal-training inquiries sitting unanswered for days",
       ],
-      costDrag: "130,000 SEK/year in recurring software bloat",
+      costDrag: "130,000 SEK/year in recurring software quotes avoided",
     },
     afterState: {
-      title: "Owned, zero-license AI lead & inbox router",
+      title: "Owned lead tracker and draft-reply workflow",
       points: [
-        "Instant classification + warm replies for trial & PT leads",
-        "100% owned inside existing sheets with 0 SEK seat fees",
+        "Trial and corporate PT inquiries are sorted automatically with warm replies drafted in minutes",
+        "Runs inside existing sheets and email with roughly 100 to 200 SEK/month in API usage",
       ],
-      outcomeReceipt: "130,000 SEK/year saved directly on the bottom line",
+      outcomeReceipt: "130,000 SEK/year kept directly on the bottom line",
     },
-    pipelineNodes: [
+    howItWorks: [
       {
-        node: "01. Inquiry Webhook",
-        role: "Captures web form, email & trial requests live",
-        latency: "0.2s",
-        sampleOutput: "Inbound: 'Looking for PT + corporate pass...'",
+        step: "01. Capture web and email inquiries",
+        detail: "Every incoming trial request or PT email lands in one shared queue automatically.",
       },
       {
-        node: "02. AI Lead Classifier",
-        role: "Scores lead value & drafts warm reply",
-        latency: "1.4s",
-        sampleOutput: "Tagged: [CORPORATE PT] • Reply drafted",
+        step: "02. Sort and draft reply",
+        detail: "Each inquiry is tagged by intent (trial, corporate, PT) with a warm reply ready to approve.",
       },
       {
-        node: "03. Zero-License Tracker",
-        role: "Logs lead to owned sheet & pings owner's phone",
-        latency: "0.3s",
-        sampleOutput: "Logged & notified • License cost: 0 SEK",
+        step: "03. Log and alert owner",
+        detail: "The lead is logged to an owned tracker and pinged to the owner's phone with zero seat fees.",
       },
     ],
   },
@@ -177,35 +151,23 @@ const CASE_STUDIES: CaseStudy[] = [
 
 export default function InteractiveWorkbench() {
   const [activeCaseId, setActiveCaseId] = useState<string>(CASE_STUDIES[0].id);
-  const [viewMode, setViewMode] = useState<"both" | "before" | "after">("both");
-  const [simStep, setSimStep] = useState<number | null>(null);
-
   const activeCase = CASE_STUDIES.find((c) => c.id === activeCaseId) || CASE_STUDIES[0];
 
-  const triggerSimulation = () => {
-    trackEngagement("workflow_trace_run", { caseId: activeCase.id });
-    setSimStep(0);
-    setTimeout(() => setSimStep(1), 650);
-    setTimeout(() => setSimStep(2), 1400);
-    setTimeout(() => setSimStep(3), 2200);
-  };
-
   return (
-    <section id="workbench" className="py-16 sm:py-20 px-4 sm:px-8 max-w-6xl mx-auto border-b border-[#D8D0C2]">
+    <section className="py-12 sm:py-16 px-4 sm:px-6 max-w-6xl mx-auto border-b border-[#D8D0C2]">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-sunken border border-ink/15 text-ink font-mono text-[11px] tracking-widest uppercase mb-3">
-            <Layers className="w-3.5 h-3.5 text-flow-deep" />
-            <span>[ SECTION 01 • VERIFIED CASE STUDIES ]</span>
+          <div className="text-xs uppercase tracking-widest text-[#2563EB] font-semibold mb-2">
+            Client Results
           </div>
-          <h2 className="text-3xl sm:text-5xl font-bold text-ink tracking-tight leading-[1.08]">
-            Real systems shipped for{" "}
+          <h1 className="text-3xl sm:text-5xl font-bold text-ink tracking-tight leading-[1.06]">
+            Three real systems built for{" "}
             <span className="text-flow-deep">Swedish teams.</span>
-          </h2>
+          </h1>
         </div>
         <p className="text-ink-muted text-sm sm:text-base max-w-sm leading-relaxed">
-          Click any case file below to compare the before/after math and test-run the live workflow trace.
+          Select a client example below to see the before/after numbers and how the workflow runs day to day.
         </p>
       </div>
 
@@ -215,24 +177,24 @@ export default function InteractiveWorkbench() {
           const isSelected = cs.id === activeCaseId;
           return (
             <button
+              type="button"
               key={cs.id}
               onClick={() => {
                 setActiveCaseId(cs.id);
-                setSimStep(null);
                 trackEngagement("case_study_switched", { caseId: cs.id });
               }}
-              className={`text-left p-5 rounded-2xl border transition-all duration-200 ${
+              className={`text-left p-5 rounded-xl border transition-all duration-200 ${
                 isSelected
                   ? "bg-ink text-paper border-ink shadow-lg -translate-y-0.5"
                   : "bg-paper-card text-ink border-ink/15 hover:border-ink/40"
               }`}
             >
-              <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider mb-2">
-                <span className={isSelected ? "text-flow-blue" : "text-ink-subtle"}>
-                  [{cs.number}]
+              <div className="flex items-center justify-between text-xs mb-2">
+                <span className={`font-semibold ${isSelected ? "text-[#93C5FD]" : "text-[#2563EB]"}`}>
+                  {cs.number}
                 </span>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] ${
+                  className={`px-2 py-0.5 rounded-full text-[11px] ${
                     isSelected
                       ? "bg-white/10 text-emerald-300"
                       : "bg-paper-sunken text-ink-muted"
@@ -241,14 +203,10 @@ export default function InteractiveWorkbench() {
                   {cs.timeframe}
                 </span>
               </div>
-              <div className="font-serif text-2xl sm:text-3xl font-semibold mb-1">
+              <div className="font-serif text-2xl sm:text-3xl font-bold mb-1">
                 {cs.headlineMetric}
               </div>
-              <div
-                className={`text-xs font-medium ${
-                  isSelected ? "text-paper/80" : "text-ink-muted"
-                }`}
-              >
+              <div className={`text-xs ${isSelected ? "text-paper/80" : "text-ink-muted"}`}>
                 {cs.clientLabel}
               </div>
             </button>
@@ -256,149 +214,95 @@ export default function InteractiveWorkbench() {
         })}
       </div>
 
-      {/* Active Case Study Detail Bench */}
+      {/* Active Case Study Detail */}
       <AnimatePresence mode="wait">
         <motion.div
           key={activeCase.id}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.22 }}
+          transition={{ duration: 0.2 }}
           className="workshop-card p-6 sm:p-8 shadow-sm"
         >
-          {/* Top metadata bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-ink/10">
             <div>
-              <div className="font-mono text-[11px] uppercase tracking-widest text-ink-subtle mb-1">
-                {activeCase.number} • {activeCase.location}
+              <div className="text-xs uppercase tracking-wider text-ink-subtle font-semibold mb-1">
+                {activeCase.number} · {activeCase.location}
               </div>
-              <h3 className="font-serif text-2xl sm:text-3xl text-ink">
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-ink">
                 {activeCase.clientLabel}
-              </h3>
+              </h2>
+            </div>
+            <span className="text-xs font-semibold px-3 py-1 rounded-sm bg-[#EAE3D5] text-[#161618] border border-[#161618]/15">
+              {activeCase.deliveryMode}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+            <div className="rounded-xl p-5 bg-drag-wash border border-drag-red/35 flex flex-col justify-between">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold text-drag-deep mb-3">
+                  <AlertTriangle className="w-3.5 h-3.5" /> Before
+                </div>
+                <h3 className="font-serif text-lg sm:text-xl font-bold text-ink mb-3">
+                  {activeCase.beforeState.title}
+                </h3>
+                <ul className="space-y-2 mb-4">
+                  {activeCase.beforeState.points.map((pt, i) => (
+                    <li key={i} className="flex items-start gap-2 text-xs sm:text-sm text-ink-muted">
+                      <span className="text-drag-deep font-bold">×</span>
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="pt-2.5 border-t border-drag-red/20 text-xs font-semibold text-drag-deep">
+                Cost before: {activeCase.beforeState.costDrag}
+              </div>
             </div>
 
-            <div className="flex items-center gap-1.5 bg-paper-sunken p-1 rounded-full border border-ink/10 font-mono text-[11px]">
-              {(["both", "before", "after"] as const).map((mode) => (
-                <button
-                  key={mode}
-                  onClick={() => setViewMode(mode)}
-                  className={`px-3 py-1 rounded-full uppercase transition-colors ${
-                    viewMode === mode
-                      ? "bg-ink text-paper font-semibold"
-                      : "text-ink-muted hover:text-ink"
-                  }`}
+            <div className="rounded-xl p-5 bg-flow-wash border border-flow-deep/25 flex flex-col justify-between">
+              <div>
+                <div className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider font-semibold text-flow-deep mb-3">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> After
+                </div>
+                <h3 className="font-serif text-lg sm:text-xl font-bold text-ink mb-3">
+                  {activeCase.afterState.title}
+                </h3>
+                <ul className="space-y-2 mb-4">
+                  {activeCase.afterState.points.map((pt, i) => (
+                    <li key={i} className="flex items-start gap-2 text-xs sm:text-sm text-ink-muted">
+                      <span className="text-flow-emerald font-bold">✓</span>
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="pt-2.5 border-t border-flow-deep/20 text-xs font-semibold text-flow-emerald">
+                Result: {activeCase.afterState.outcomeReceipt}
+              </div>
+            </div>
+          </div>
+
+          {/* Plain-English 3-Step Flow */}
+          <div className="bg-charcoal-grid text-[#F4F0EA] rounded-xl p-5 sm:p-6 border border-ink/15">
+            <div className="text-xs uppercase tracking-widest text-[#93C5FD] font-semibold mb-4">
+              How it runs in practice
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {activeCase.howItWorks.map((item) => (
+                <div
+                  key={item.step}
+                  className="rounded-lg p-4 bg-[#212125] border border-white/10"
                 >
-                  {mode === "both" ? "Side-by-Side" : mode === "before" ? "Before" : "After"}
-                </button>
+                  <div className="text-xs font-semibold text-[#93C5FD] mb-1.5">
+                    {item.step}
+                  </div>
+                  <p className="text-xs sm:text-sm text-[#D4D4D8] leading-relaxed">
+                    {item.detail}
+                  </p>
+                </div>
               ))}
-            </div>
-          </div>
-
-          {/* High Drag vs Zero Drag Comparison Columns */}
-          <div
-            className={`grid grid-cols-1 ${
-              viewMode === "both" ? "lg:grid-cols-2" : "lg:grid-cols-1"
-            } gap-5 mb-6`}
-          >
-            {(viewMode === "both" || viewMode === "before") && (
-              <div className="rounded-2xl p-5 bg-drag-wash border border-drag-red/35 flex flex-col justify-between">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-drag-red/15 text-drag-deep font-mono text-[10px] tracking-widest uppercase mb-3">
-                    <AlertTriangle className="w-3 h-3" /> [ BEFORE: HIGH DRAG ]
-                  </div>
-                  <h4 className="font-serif text-lg sm:text-xl text-ink mb-3">
-                    {activeCase.beforeState.title}
-                  </h4>
-                  <ul className="space-y-2 mb-4">
-                    {activeCase.beforeState.points.map((pt, i) => (
-                      <li key={i} className="flex items-start gap-2 text-xs sm:text-sm text-ink-muted">
-                        <span className="font-mono text-drag-deep font-bold">×</span>
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="pt-2.5 border-t border-drag-red/20 font-mono text-xs text-drag-deep">
-                  DRAG: {activeCase.beforeState.costDrag}
-                </div>
-              </div>
-            )}
-
-            {(viewMode === "both" || viewMode === "after") && (
-              <div className="rounded-2xl p-5 bg-flow-wash border border-flow-deep/25 flex flex-col justify-between">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-flow-deep/10 text-flow-deep font-mono text-[10px] tracking-widest uppercase mb-3">
-                    <CheckCircle2 className="w-3 h-3" /> [ AFTER: DETERMINISTIC FLOW ]
-                  </div>
-                  <h4 className="font-serif text-lg sm:text-xl text-ink mb-3">
-                    {activeCase.afterState.title}
-                  </h4>
-                  <ul className="space-y-2 mb-4">
-                    {activeCase.afterState.points.map((pt, i) => (
-                      <li key={i} className="flex items-start gap-2 text-xs sm:text-sm text-ink-muted">
-                        <span className="font-mono text-flow-emerald font-bold">✓</span>
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="pt-2.5 border-t border-flow-deep/20 font-mono text-xs font-semibold text-flow-emerald">
-                  RESULT: {activeCase.afterState.outcomeReceipt}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Interactive Architecture Pipeline Simulator */}
-          <div className="bg-charcoal-grid text-[#F4F0EA] rounded-2xl p-5 sm:p-6 border border-ink/15">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-              <div className="flex items-center gap-2">
-                <Terminal className="w-4 h-4 text-[#93C5FD]" />
-                <span className="font-mono text-xs uppercase tracking-widest text-[#F4F0EA]">
-                  [ LIVE WORKFLOW TRACE • {activeCase.deliveryMode.toUpperCase()} ]
-                </span>
-              </div>
-
-              <button
-                onClick={triggerSimulation}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#93C5FD] text-[#161618] font-mono text-xs font-semibold hover:bg-white transition-colors self-start sm:self-auto"
-              >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>{simStep === null ? "Test-Run Workflow Trace" : "Re-Run Trace"}</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-              {activeCase.pipelineNodes.map((node, idx) => {
-                const isActive = simStep !== null && simStep >= idx;
-                return (
-                  <div
-                    key={idx}
-                    className={`rounded-xl p-4 border transition-all duration-300 ${
-                      isActive
-                        ? "bg-[#25252A] border-[#93C5FD]/60 shadow-md"
-                        : "bg-[#212125]/70 border-white/10"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between font-mono text-[10px] text-[#A1A1AA] mb-1.5">
-                      <span className="text-[#93C5FD] font-semibold">{node.node}</span>
-                      <span className="px-2 py-0.5 rounded bg-white/5 text-[#D4D4D8]">
-                        {node.latency}
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#D4D4D8] leading-snug mb-3">{node.role}</p>
-                    <div
-                      className={`font-mono text-[11px] p-2 rounded-lg border transition-colors ${
-                        isActive
-                          ? "bg-[#181E27] border-emerald-400/30 text-emerald-300"
-                          : "bg-black/30 border-white/5 text-[#71717A]"
-                      }`}
-                    >
-                      {isActive ? `✓ ${node.sampleOutput}` : `Click 'Test-Run' above...`}
-                    </div>
-                  </div>
-                );
-              })}
             </div>
           </div>
         </motion.div>

@@ -7,9 +7,13 @@ import { GlobalCursorSpotlight } from "@/components/motion/GlobalCursorSpotlight
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Kevin Sorani — Teaching Humans What to Actually Do With AI",
+  metadataBase: new URL("https://www.kevinsorani.se"),
+  title: {
+    default: "Kevin Sorani | Teaching humans what to actually do with AI",
+    template: "%s | Kevin Sorani",
+  },
   description:
-    "AI Fluency Workshops & Custom Workflow Automation in Gothenburg, Sweden. Removing 4–6 hours of daily admin drag and bloated SaaS spend inside the tools your team already owns.",
+    "Hands-on AI workshops, custom workflows, and background AI agents for small Swedish teams. Built inside or alongside the tools you already pay for.",
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
@@ -19,10 +23,11 @@ export const metadata: Metadata = {
     apple: "/icon.svg",
   },
   openGraph: {
-    title: "Kevin Sorani — AI Fluency Workshops & Workflow Architecture",
+    title: "Kevin Sorani | Teaching humans what to actually do with AI",
     description:
-      "20% revenue lift & 2x capacity for a 15-person brokerage. 6 hrs/day saved in e-commerce ops. 130,000 SEK/yr saved on zero-license CRM builds.",
+      "Hands-on AI workshops and custom workflow builds for small Swedish teams. +20% brokerage revenue, 6 hrs/day saved in ops, 130,000 SEK/yr CRM replaced.",
     type: "website",
+    url: "https://www.kevinsorani.se",
   },
 };
 

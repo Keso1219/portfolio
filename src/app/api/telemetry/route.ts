@@ -9,6 +9,8 @@ const ALLOWED_EVENTS = new Set([
   "copy_chore_clicked",
   "linkedin_cta_clicked",
   "email_drawer_opened",
+  "audit_form_submitted",
+  "faq_toggled",
   "cta_clicked",
 ]);
 
@@ -54,13 +56,11 @@ export async function POST(request: NextRequest) {
       event: body.event,
       route,
       properties: sanitizeProps(body.properties),
-      country: request.headers.get("x-vercel-ip-country") || "unknown",
+      country: request.headers.get("x-vercel-ip-country") || "local",
       ts: new Date().toISOString(),
     };
 
-    // Structured JSON log captured by Vercel Runtime Logs (Hobby-compatible)
     console.log(JSON.stringify(payload));
-
     return new NextResponse(null, { status: 204 });
   } catch {
     return NextResponse.json({ ok: false, error: "bad_payload" }, { status: 400 });

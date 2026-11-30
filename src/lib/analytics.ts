@@ -9,6 +9,8 @@ export type TelemetryEventName =
   | "copy_chore_clicked"
   | "linkedin_cta_clicked"
   | "email_drawer_opened"
+  | "audit_form_submitted"
+  | "faq_toggled"
   | "cta_clicked";
 
 export type TelemetryPayload = Record<string, string | number | boolean | null>;
@@ -43,7 +45,7 @@ export function trackEngagement(
       });
     }
   } catch {
-    // Non-blocking telemetry: never interrupt user interaction
+    // Non-blocking telemetry
   }
 
   if (PRO_EVENTS_ENABLED) {

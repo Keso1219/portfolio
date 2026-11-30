@@ -3,43 +3,71 @@
 import React, { useState } from "react";
 import {
   Check,
-  ChevronDown,
-  ChevronUp,
+  CheckCircle2,
+  Clock,
   Copy,
   ExternalLink,
   Mail,
-  MessageSquare,
 } from "lucide-react";
 import { trackEngagement } from "@/lib/analytics";
 
 interface AuditContactBenchProps {
-  choreDraft: string;
-  onChoreDraftChange: (val: string) => void;
-  emailSubject: string;
-  onEmailSubjectChange: (val: string) => void;
+  messageDraft: string;
+  onMessageDraftChange: (val: string) => void;
+  estimateSummary: string | null;
+  onClearEstimate: () => void;
 }
 
 export function AuditContactBench({
-  choreDraft,
-  onChoreDraftChange,
-  emailSubject,
-  onEmailSubjectChange,
+  messageDraft,
+  onMessageDraftChange,
+  estimateSummary,
+  onClearEstimate,
 }: AuditContactBenchProps) {
-  const [showEmailDrawer, setShowEmailDrawer] = useState<boolean>(false);
-  const [copiedNote, setCopiedNote] = useState<boolean>(false);
-  const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
+  const [name, setName] = useState("");
+  const [company, setCompany] = useState("");
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedBrief, setCopiedBrief] = useState(false);
 
-  const placeholderMessage =
-    "Hi Kevin — here is the highest-drag manual workflow on our team right now:\n\n[Describe the weekly bottleneck in 1–2 sentences]";
+  const subjectLine = company.trim()
+    ? `15-Min Bottleneck Audit: ${company.trim()}`
+    : name.trim()
+      ? `15-Min Bottleneck Audit: ${name.trim()}`
+      : "15-Min AI Bottleneck Audit Request";
 
-  const messageToSend = choreDraft.trim() ? choreDraft : placeholderMessage;
-
-  const handleCopyMessage = () => {
-    navigator.clipboard.writeText(messageToSend);
-    setCopiedNote(true);
-    trackEngagement("copy_chore_clicked", { hasCustomDraft: Boolean(choreDraft.trim()) });
-    setTimeout(() => setCopiedNote(false), 2500);
+  const buildEmailBody = () => {
+    const lines: string[] = [];
+    lines.push("Hi Kevin,");
+    lines.push("");
+    lines.push(
+      messageDraft.trim() ||
+        "[Describe the slow recurring task or workshop goal in 2 to 3 sentences]"
+    );
+    if (estimateSummary) {
+      lines.push("");
+      lines.push(`Cost calculator estimate: ${estimateSummary}`);
+    }
+    if (name.trim() || company.trim()) {
+      lines.push("");
+      if (name.trim()) lines.push(`Name: ${name.trim()}`);
+      if (company.trim()) lines.push(`Company / Team: ${company.trim()}`);
+    }
+    return lines.join("\n");
   };
+
+  const fullEmailBody = buildEmailBody();
+
+  const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=kevin.sorani00@gmail.com&su=${encodeURIComponent(
+    subjectLine
+  )}&body=${encodeURIComponent(fullEmailBody)}`;
+
+  const outlookComposeUrl = `https://outlook.office.com/mail/deeplink/compose?to=kevin.sorani00@gmail.com&subject=${encodeURIComponent(
+    subjectLine
+  )}&body=${encodeURIComponent(fullEmailBody)}`;
+
+  const mailtoUrl = `mailto:kevin.sorani00@gmail.com?subject=${encodeURIComponent(
+    subjectLine
+  )}&body=${encodeURIComponent(fullEmailBody)}`;
 
   const handleCopyEmailAddress = () => {
     navigator.clipboard.writeText("kevin.sorani00@gmail.com");
@@ -48,176 +76,266 @@ export function AuditContactBench({
     setTimeout(() => setCopiedEmail(false), 2500);
   };
 
-  const handleToggleEmailDrawer = () => {
-    setShowEmailDrawer((prev) => {
-      const next = !prev;
-      if (next) {
-        trackEngagement("email_drawer_opened", { hasCustomDraft: Boolean(choreDraft) });
-      }
-      return next;
+  const handleCopyBrief = () => {
+    navigator.clipboard.writeText(`Subject: ${subjectLine}\n\n${fullEmailBody}`);
+    setCopiedBrief(true);
+    trackEngagement("audit_form_submitted", {
+      channel: "copy_brief",
+      hasEstimate: Boolean(estimateSummary),
+      hasCustomDraft: Boolean(messageDraft.trim()),
     });
+    setTimeout(() => setCopiedBrief(false), 2500);
   };
 
-  const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=kevin.sorani00@gmail.com&su=${encodeURIComponent(
-    emailSubject
-  )}&body=${encodeURIComponent(messageToSend)}`;
-
-  const outlookComposeUrl = `https://outlook.office.com/mail/deeplink/compose?to=kevin.sorani00@gmail.com&subject=${encodeURIComponent(
-    emailSubject
-  )}&body=${encodeURIComponent(messageToSend)}`;
-
   return (
-    <section id="contact-bench" className="py-12 sm:py-16">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        <div className="paper-card rounded-md p-6 sm:p-10 border-2 border-[#161618]">
-          <div className="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#3D7A5A] bg-[#3D7A5A]/10 border border-[#3D7A5A]/30 px-3 py-1 rounded-sm mb-3 font-semibold">
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>[ 15-MINUTE AI BOTTLENECK AUDIT • ZERO SALES PITCH ]</span>
-          </div>
+    <section
+      id="audit-form"
+      className="pt-10 pb-14 sm:pt-14 sm:pb-16 border-b border-[#D8D0C2]"
+    >
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left 5 Cols: Clear Expectations & No-Pitch Framing */}
+          <div className="lg:col-span-5">
+            <div className="text-xs uppercase tracking-widest text-[#3D7A5A] font-semibold mb-2">
+              15-Minute Bottleneck Audit
+            </div>
+            <h1 className="text-3xl sm:text-5xl font-bold text-[#161618] tracking-tight leading-[1.06] mb-4">
+              Request a 15-minute bottleneck audit.
+            </h1>
+            <p className="text-sm sm:text-base text-[#52504C] leading-relaxed mb-6">
+              Tell me the one slow task eating your team&apos;s week. I do not put up a public calendar because I want to understand your actual problem first so I can prepare properly before we ever get on a call.
+            </p>
 
-          <h2 className="text-3xl sm:text-5xl font-bold text-[#161618] tracking-tight leading-[1.08] mb-3">
-            Book a 15-Minute Bottleneck Audit.
-          </h2>
-          <p className="text-sm sm:text-base text-[#52504C] leading-relaxed mb-6">
-            Send me the manual workflow costing your team the most hours. If your team can fix it in 10 minutes inside Claude or ChatGPT, I&apos;ll reply with the exact setup for free. If it needs a custom sprint or a half-day team workshop, we&apos;ll scope it in 15 minutes.
-          </p>
-
-          <div className="mb-5">
-            <label
-              htmlFor="chore-textarea"
-              className="block text-[11px] uppercase tracking-wider text-[#52504C] mb-1.5 font-semibold"
-            >
-              Your Audit Brief (Auto-Filled From Calculator Above or Editable):
-            </label>
-            <textarea
-              id="chore-textarea"
-              rows={4}
-              value={choreDraft}
-              placeholder={placeholderMessage}
-              onChange={(e) => onChoreDraftChange(e.target.value)}
-              className="w-full p-4 rounded-sm bg-[#F4F0EA] border border-[#161618] text-sm sm:text-base text-[#161618] placeholder:text-[#52504C]/70 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <button
-              type="button"
-              onClick={handleCopyMessage}
-              className="inline-flex items-center justify-center gap-2 bg-[#161618] hover:bg-[#2A2A2E] text-[#F4F0EA] text-xs uppercase tracking-wider py-3.5 px-4 rounded-sm transition-colors font-semibold"
-            >
-              {copiedNote ? (
-                <>
-                  <Check className="w-4 h-4 text-[#3D7A5A]" />
-                  <span>Brief Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-4 h-4" />
-                  <span>Copy Audit Brief</span>
-                </>
-              )}
-            </button>
-
-            <a
-              href="https://www.linkedin.com/in/kevin-sorani-b70248312/"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => trackEngagement("linkedin_cta_clicked", { location: "audit_bench" })}
-              className="inline-flex items-center justify-center gap-2 bg-[#FBF9F5] hover:bg-[#EAE3D5] text-[#161618] border border-[#161618] text-xs uppercase tracking-wider py-3.5 px-4 rounded-sm transition-colors font-semibold"
-            >
-              <span>Message on LinkedIn</span>
-              <ExternalLink className="w-4 h-4 text-[#2563EB]" />
-            </a>
-
-            <button
-              type="button"
-              onClick={handleToggleEmailDrawer}
-              className="inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-[#F4F0EA] text-xs uppercase tracking-wider py-3.5 px-4 rounded-sm transition-colors font-semibold"
-            >
-              <Mail className="w-4 h-4" />
-              <span>Send via Email</span>
-              {showEmailDrawer ? (
-                <ChevronUp className="w-4 h-4" />
-              ) : (
-                <ChevronDown className="w-4 h-4" />
-              )}
-            </button>
-          </div>
-
-          {showEmailDrawer && (
-            <div className="mt-5 pt-5 border-t border-[#D8D0C2] bg-[#F4F0EA] p-5 rounded-sm border border-[#161618]/20">
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 mb-4 items-center">
-                <div className="sm:col-span-5">
-                  <span className="block text-[11px] uppercase tracking-wider text-[#52504C] mb-1 font-semibold">
-                    Send To (Direct):
-                  </span>
-                  <div className="flex items-center justify-between bg-[#FAF8F5] border border-[#161618]/30 px-3 py-2 rounded-sm text-xs sm:text-sm font-semibold text-[#161618]">
-                    <span>kevin.sorani00@gmail.com</span>
-                    <button
-                      type="button"
-                      onClick={handleCopyEmailAddress}
-                      className="text-[11px] text-[#2563EB] hover:underline inline-flex items-center gap-1 ml-2"
-                      title="Copy email address"
-                    >
-                      {copiedEmail ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-[#3D7A5A]" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>Copy</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
+            <div className="space-y-3 mb-6">
+              {[
+                "If it is a 10-minute fix you can do yourself in Claude, ChatGPT, or Microsoft 365, I will reply with the exact setup for free.",
+                "If it needs a team workshop or a custom build, I will reply with 2 to 3 times for a focused 15-minute call (Teams, Google Meet, or phone).",
+                "No sales pitch, no automated drip sequence.",
+              ].map((line) => (
+                <div
+                  key={line}
+                  className="flex items-start gap-2.5 text-xs sm:text-sm text-[#161618]"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-[#3D7A5A] mt-0.5 shrink-0" />
+                  <span className="leading-relaxed">{line}</span>
                 </div>
+              ))}
+            </div>
 
-                <div className="sm:col-span-7">
-                  <label
-                    htmlFor="email-subject-input"
-                    className="block text-[11px] uppercase tracking-wider text-[#52504C] mb-1 font-semibold"
+            <div className="paper-card rounded-md p-4 space-y-3 text-xs">
+              <div className="flex items-center gap-2 text-[#161618] font-semibold">
+                <Clock className="w-4 h-4 text-[#2563EB]" />
+                <span>I reply personally within 1 business day.</span>
+              </div>
+
+              <div className="pt-3 border-t border-[#D8D0C2] flex flex-wrap items-center justify-between gap-2">
+                <a
+                  href="mailto:kevin.sorani00@gmail.com"
+                  className="inline-flex items-center gap-1.5 text-[#161618] font-semibold hover:text-[#2563EB]"
+                >
+                  <Mail className="w-3.5 h-3.5 text-[#2563EB]" />
+                  <span>kevin.sorani00@gmail.com</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={handleCopyEmailAddress}
+                  className="inline-flex items-center gap-1 text-[11px] text-[#2563EB] hover:underline font-semibold"
+                >
+                  {copiedEmail ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#3D7A5A]" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy email</span>
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="text-[#52504C]">
+                Prefer LinkedIn?{" "}
+                <a
+                  href="https://www.linkedin.com/in/kevin-sorani-b70248312/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackEngagement("linkedin_cta_clicked", { location: "audit_sidebar" })
+                  }
+                  className="inline-flex items-center gap-1 text-[#2563EB] hover:underline font-semibold"
+                >
+                  Connect with me here <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Right 7 Cols: Pre-Filled Email Builder */}
+          <div className="lg:col-span-7">
+            <div className="paper-card rounded-md p-6 sm:p-8 border-2 border-[#161618] space-y-5">
+              <div>
+                <h2 className="text-xl sm:text-2xl font-bold text-[#161618]">
+                  Tell me what is slowing your team down
+                </h2>
+                <p className="text-xs sm:text-sm text-[#52504C] mt-1">
+                  Fill this in once (Swedish or English), then pick your email client below. Everything opens pre-filled so you never type it twice.
+                </p>
+              </div>
+
+              {estimateSummary && (
+                <div className="bg-[#EAE3D5] border border-[#161618]/25 rounded-sm p-3 flex items-start justify-between gap-3 text-xs">
+                  <div>
+                    <span className="font-semibold text-[#161618] block">
+                      Attached calculator estimate:
+                    </span>
+                    <span className="text-[#52504C]">{estimateSummary}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onClearEstimate}
+                    className="text-[11px] text-[#52504C] hover:text-[#161618] underline shrink-0"
                   >
-                    Subject Line (Auto-Generated &amp; Editable):
+                    Remove
+                  </button>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="audit-name"
+                    className="block text-xs font-semibold text-[#161618] mb-1.5"
+                  >
+                    Your name
                   </label>
                   <input
-                    id="email-subject-input"
+                    id="audit-name"
                     type="text"
-                    value={emailSubject}
-                    onChange={(e) => onEmailSubjectChange(e.target.value)}
-                    className="w-full bg-[#FAF8F5] border border-[#161618] px-3 py-2 rounded-sm text-xs sm:text-sm text-[#161618] focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Anna Lindholm"
+                    className="w-full bg-[#FAF8F5] border border-[#161618]/40 focus:border-[#161618] px-3.5 py-2.5 rounded-sm text-sm text-[#161618] placeholder:text-[#52504C]/60 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="audit-company"
+                    className="block text-xs font-semibold text-[#161618] mb-1.5"
+                  >
+                    Company and team size (optional)
+                  </label>
+                  <input
+                    id="audit-company"
+                    type="text"
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
+                    placeholder="e.g. 12-person brokerage in Gothenburg"
+                    className="w-full bg-[#FAF8F5] border border-[#161618]/40 focus:border-[#161618] px-3.5 py-2.5 rounded-sm text-sm text-[#161618] placeholder:text-[#52504C]/60 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <a
-                  href={gmailComposeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackEngagement("cta_clicked", { location: "audit_gmail" })}
-                  className="inline-flex items-center justify-center gap-2 bg-[#161618] hover:bg-[#2563EB] text-[#F4F0EA] text-xs uppercase tracking-wider py-3 px-4 rounded-sm transition-colors font-semibold"
+              <div>
+                <label
+                  htmlFor="chore-textarea"
+                  className="block text-xs font-semibold text-[#161618] mb-1.5"
                 >
-                  <Mail className="w-4 h-4 text-[#93C5FD]" />
-                  <span>Open in Gmail (Pre-Filled)</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                  What slow task is eating your week?
+                </label>
+                <textarea
+                  id="chore-textarea"
+                  rows={5}
+                  value={messageDraft}
+                  placeholder="Describe the recurring admin task, spreadsheet reconciliation, inbox triage, or team training need in 2 or 3 sentences."
+                  onChange={(e) => onMessageDraftChange(e.target.value)}
+                  className="w-full p-3.5 rounded-sm bg-[#FAF8F5] border border-[#161618]/40 focus:border-[#161618] text-sm text-[#161618] placeholder:text-[#52504C]/60 focus:outline-none focus:ring-2 focus:ring-[#2563EB]"
+                />
+              </div>
 
-                <a
-                  href={outlookComposeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => trackEngagement("cta_clicked", { location: "audit_outlook" })}
-                  className="inline-flex items-center justify-center gap-2 bg-[#FAF8F5] hover:bg-[#EAE3D5] text-[#161618] border border-[#161618] text-xs uppercase tracking-wider py-3 px-4 rounded-sm transition-colors font-semibold"
-                >
-                  <Mail className="w-4 h-4 text-[#2563EB]" />
-                  <span>Open in Outlook (Pre-Filled)</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+              {/* Pre-Filled Email Client Launchers */}
+              <div className="pt-2 space-y-3">
+                <div className="text-[11px] uppercase tracking-wider font-semibold text-[#52504C]">
+                  Choose how to send (opens pre-filled to kevin.sorani00@gmail.com):
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <a
+                    href={gmailComposeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEngagement("audit_form_submitted", {
+                        channel: "gmail",
+                        hasEstimate: Boolean(estimateSummary),
+                        hasCustomDraft: Boolean(messageDraft.trim()),
+                      })
+                    }
+                    className="inline-flex items-center justify-center gap-2 bg-[#161618] hover:bg-[#2563EB] text-[#F4F0EA] text-xs uppercase tracking-wider py-3.5 px-4 rounded-sm transition-colors font-semibold"
+                  >
+                    <Mail className="w-4 h-4 text-[#93C5FD]" />
+                    <span>Open in Gmail (Pre-Filled)</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+
+                  <a
+                    href={outlookComposeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() =>
+                      trackEngagement("audit_form_submitted", {
+                        channel: "outlook",
+                        hasEstimate: Boolean(estimateSummary),
+                        hasCustomDraft: Boolean(messageDraft.trim()),
+                      })
+                    }
+                    className="inline-flex items-center justify-center gap-2 bg-[#2563EB] hover:bg-[#1D4ED8] text-[#F4F0EA] text-xs uppercase tracking-wider py-3.5 px-4 rounded-sm transition-colors font-semibold"
+                  >
+                    <Mail className="w-4 h-4" />
+                    <span>Open in Outlook (Pre-Filled)</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#D8D0C2] text-xs">
+                  <a
+                    href={mailtoUrl}
+                    onClick={() =>
+                      trackEngagement("audit_form_submitted", {
+                        channel: "mailto",
+                        hasEstimate: Boolean(estimateSummary),
+                        hasCustomDraft: Boolean(messageDraft.trim()),
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 text-[#161618] hover:text-[#2563EB] font-semibold"
+                  >
+                    <Mail className="w-3.5 h-3.5 text-[#3D7A5A]" />
+                    <span>Open in Apple Mail / default mail app</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyBrief}
+                    className="inline-flex items-center gap-1.5 text-[#52504C] hover:text-[#161618] font-semibold"
+                  >
+                    {copiedBrief ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#3D7A5A]" />
+                        <span className="text-[#3D7A5A]">Brief copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        <span>Copy brief instead</span>
+                      </>
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
-          )}
+          </div>
         </div>
       </div>
     </section>
